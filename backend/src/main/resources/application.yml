@@ -1,0 +1,58 @@
+server:
+  port: 8080
+  shutdown: graceful            # finish in-flight requests on stop (rolling upgrade, no failed requests)
+  error:
+    include-stacktrace: never
+    include-message: never
+
+spring:
+  application:
+    name: geofence-backend
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/geofence}
+    username: ${DB_USER:geofence}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:12}
+      connection-timeout: 5000
+  flyway:
+    # Schema changes run as a separate one-shot job (see deploy/compose.yaml, service "migrate"),
+    # never at application start-up: two instances must not race, and during the CR-1 upgrade the
+    # steps must run in a controlled order. The application only checks the schema it expects.
+    enabled: ${FLYWAY_ON_START:false}
+    placeholder-replacement: false
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+management:
+  server:
+    port: 8081                  # metrics are on a separate port that the load balancer does not expose
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+
+logging:
+  structured:
+    format:
+      console: logstash
+    json:
+      rename:
+        "[@timestamp]": timestamp
+        logger_name: logger
+      exclude: "@version,level_value,thread_name"
+  level:
+    root: INFO
+
+geofence:
+  users-file: ${USERS_FILE:/run/secrets/users.json}
+  jwt-secret: ${JWT_SECRET:}
+  token-ttl: ${TOKEN_TTL:PT8H}
+  ingest:
+    future-tolerance: ${INGEST_FUTURE_TOLERANCE:PT5M}
