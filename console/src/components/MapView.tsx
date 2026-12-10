@@ -13,6 +13,7 @@ interface Props {
   onSelect: (assetId: string) => void;
 }
 
+const AREA: [[number, number], [number, number]] = [[166, 29.5], [182.8, 42.5]];
 const EMPTY = { type: 'FeatureCollection' as const, features: [] };
 
 /** Arrow and dot icons drawn on a canvas (no image files, no sprite server). SDF so they can be recoloured. */
@@ -51,14 +52,20 @@ export function MapView({ store, zones, selected, track, focus, onSelect }: Prop
       container: container.current!,
       style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#0d2233' } }] },
       // The monitored area, 166E to 178W (drawn as 166..182 so it is one piece across 180).
-      bounds: [[166, 29.5], [182.8, 42.5]],
+      bounds: AREA,
       fitBoundsOptions: { padding: 20 },
       attributionControl: false,
-      renderWorldCopies: false,
+      renderWorldCopies: true,   // needed to show the area east of 180 (drawn as longitudes > 180)
     });
     mapRef.current = map;
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    // Keep the map sized to its box (window resized, side panel changed) and fit the whole area once
+    // the layout has its final size; fitting at creation time can use a provisional size.
+    const resizer = new ResizeObserver(() => map.resize());
+    resizer.observe(container.current!);
     map.on('load', () => {
+      map.resize();
+      map.fitBounds(AREA, { padding: 20, animate: false });
       addIcons(map);
       map.addSource('grid', { type: 'geojson', data: graticule() });
       map.addLayer({ id: 'grid', type: 'line', source: 'grid', paint: { 'line-color': '#1f3d52', 'line-width': 1 } });
@@ -93,7 +100,7 @@ export function MapView({ store, zones, selected, track, focus, onSelect }: Prop
       map.on('mouseleave', 'assets', () => { map.getCanvas().style.cursor = ''; });
       ready.current = true;
     });
-    return () => { ready.current = false; map.remove(); };
+    return () => { ready.current = false; resizer.disconnect(); map.remove(); };
   }, []);
 
   // Zones (static).
