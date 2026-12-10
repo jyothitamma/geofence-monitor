@@ -8,12 +8,15 @@ server:
 spring:
   application:
     name: geofence-backend
+  config:
+    # Deploy-time secrets as files (one file per value): db-password, jwt-secret.
+    import: "optional:configtree:${SECRETS_DIR:/run/geofence-secrets}/"
   lifecycle:
     timeout-per-shutdown-phase: 20s
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/geofence}
     username: ${DB_USER:geofence}
-    password: ${DB_PASSWORD:}
+    password: ${DB_PASSWORD:${db-password:}}
     hikari:
       maximum-pool-size: ${DB_POOL_SIZE:12}
       connection-timeout: 5000
@@ -52,7 +55,7 @@ logging:
 
 geofence:
   users-file: ${USERS_FILE:/run/secrets/users.json}
-  jwt-secret: ${JWT_SECRET:}
+  jwt-secret: ${JWT_SECRET:${jwt-secret:}}
   token-ttl: ${TOKEN_TTL:PT8H}
   ingest:
     future-tolerance: ${INGEST_FUTURE_TOLERANCE:PT5M}

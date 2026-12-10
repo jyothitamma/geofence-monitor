@@ -1,0 +1,5 @@
+[
+  { "username": "feed",  "role": "INGEST",     "password": "change-me-1" },
+  { "username": "sup01", "role": "SUPERVISOR", "password": "change-me-2" },
+  { "username": "op01",  "role": "OPERATOR",   "password": "change-me-3" }
+]
