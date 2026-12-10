@@ -11,3 +11,4 @@ deploy/bundle/out/
 !**/users.example.json
 .env
 *seed-users*.json
+*.tsbuildinfo
