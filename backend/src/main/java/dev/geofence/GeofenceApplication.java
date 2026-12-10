@@ -43,6 +43,7 @@ public class GeofenceApplication {
                         env("DB_USER", "geofence"), dbPassword())
                 .locations("classpath:db/migration")
                 .placeholderReplacement(false)   // V2 embeds GeoJSON, which may contain "${"
+                .connectRetries(30)               // wait for the database instead of failing at once
                 .target(target)
                 .load()
                 .migrate();

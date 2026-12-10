@@ -62,7 +62,9 @@ services:
     mem_limit: 2g
     shm_size: 256m
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "geofence", "-d", "geofence"]
+      # -h 127.0.0.1: during first-time setup the image runs a temporary server that only listens
+      # on a local socket; checking over TCP waits for the real server.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "geofence", "-d", "geofence"]
       interval: 3s
       timeout: 3s
       retries: 30
