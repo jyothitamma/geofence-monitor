@@ -22,3 +22,13 @@ describe('newer position', () => {
     expect(isNewer(b, a)).toBe(false);
   });
 });
+
+import { resolveAssetId } from './App';
+describe('asset search', () => {
+  const store = { assets: new Map<string, unknown>([['AST-00042', {}], ['XYZ-9', {}]]) };
+  it('accepts exact and short forms', () => {
+    for (const q of ['AST-00042', 'ast-00042', 'AST-42', '42', '0042', ' ast-0042 ']) expect(resolveAssetId(q, store)).toBe('AST-00042');
+    expect(resolveAssetId('xyz-9', store)).toBe('XYZ-9');
+    expect(resolveAssetId('AST-99999', store)).toBeNull();
+  });
+});

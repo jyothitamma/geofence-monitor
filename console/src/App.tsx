@@ -11,6 +11,18 @@ import { ZoneTable } from './components/ZoneTable';
 
 const SESSION_KEY = 'zone-monitor-session';
 
+/** Exact id, or a short form: "42", "AST-42", "ast-0042" all mean AST-00042. */
+export function resolveAssetId(input: string, store: { assets: Map<string, unknown> }): string | null {
+  const id = input.trim().toUpperCase();
+  if (store.assets.has(id)) return id;
+  const m = /^(?:AST-?)?0*(\d{1,5})$/.exec(id);
+  if (m) {
+    const padded = `AST-${m[1].padStart(5, '0')}`;
+    if (store.assets.has(padded)) return padded;
+  }
+  return null;
+}
+
 function loadSession(): Session | null {
   try {
     const raw = sessionStorage.getItem(SESSION_KEY);   // per tab, gone when the tab closes
@@ -111,7 +123,11 @@ function Console({ session, onLogout }: { session: Session; onLogout: (m?: strin
       <header>
         <h1>Zone monitor</h1>
         <div aria-live="polite"><LinkBadge state={link} /></div>
-        <AssetSearch onFind={(id) => { if (!store.assets.has(id)) return false; show(id); return true; }} />
+        <AssetSearch onFind={(id) => {
+          const found = resolveAssetId(id, store);
+          if (found) show(found);
+          return found !== null;
+        }} />
         <span className="user">{session.username} ({session.role.toLowerCase()})</span>
         <button onClick={() => onLogout()}>Sign out</button>
       </header>
