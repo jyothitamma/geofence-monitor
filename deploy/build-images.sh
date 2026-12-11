@@ -18,7 +18,7 @@ fi
 
 echo "== images (linux/amd64)"
 docker build --platform linux/amd64 -t "geofence-backend:${VERSION}" backend
-docker build --platform linux/amd64 -t "geofence-web:${VERSION}" -f deploy/web/Dockerfile .
-for img in "geofence-backend:${VERSION}" "geofence-web:${VERSION}"; do
+docker build --platform linux/amd64 -t "geofence-console:${VERSION}" -f deploy/console/Dockerfile .
+for img in "geofence-backend:${VERSION}" "geofence-console:${VERSION}"; do
   echo "$img -> $(docker image inspect "$img" --format '{{.Os}}/{{.Architecture}}')"
 done

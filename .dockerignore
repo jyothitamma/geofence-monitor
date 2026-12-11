@@ -1,4 +1,4 @@
-# Root build context is only used by deploy/web/Dockerfile
+# Root build context is only used by deploy/console/Dockerfile
 *
-!deploy/nginx/
+!deploy/console/
 !console/dist/

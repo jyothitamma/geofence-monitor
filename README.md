@@ -13,7 +13,7 @@ delivery because **the database enforces them**, not code in one instance's memo
 | Backend | Java 21, Spring Boot 3.5, plain JDBC, Flyway (`backend/`) |
 | Database | PostgreSQL 16 + PostGIS 3.4 |
 | Console | React 18, TypeScript (strict), Vite, MapLibre GL, all bundled (`console/`) |
-| Delivery | Docker Compose: db, migrate job, backend-1, backend-2, nginx (`deploy/`) |
+| Delivery | Docker Compose: db, migrate job, backend-1, backend-2, console-1, console-2, nginx load balancer (`deploy/`) |
 | Evidence | `docs/evidence/` (measurements, test report), scripts in `tools/bench/` |
 
 Contents: [Run it](#run-it) · [Architecture](#architecture-and-data-flow) · [Rules](#rules-and-how-they-are-enforced) ·
@@ -38,7 +38,7 @@ Needs Docker with Compose, JDK 21, Node 20+ and Python 3. On Windows use Git Bas
 ```bash
 cp /path/to/seed-users.sample.json deploy/config/users.json   # the users file is a secret: never committed
 deploy/build-images.sh 1.0.0                                  # jar, console, both images (linux/amd64)
-cd deploy && docker compose up -d                             # db, migrate, backend-1, backend-2, lb
+cd deploy && docker compose up -d                             # db, migrate, 2 backends, 2 consoles, lb
 docker compose ps                                             # wait for both backends: (healthy)
 ```
 
@@ -64,8 +64,10 @@ Last run: [docs/evidence/test-report.txt](docs/evidence/test-report.txt).
 flowchart LR
     R[replay.py / upstream feed] -- "POST /reports/batch\n(4 parallel connections)" --> LB
     B[Browser console] -- "REST + SSE stream" --> LB
-    LB[nginx :8080\nleast_conn, retries,\nserves the console] --> A1[backend-1]
+    LB[nginx :8080\nleast_conn, retries\nsame config in every version] --> A1[backend-1]
     LB --> A2[backend-2]
+    LB --> C1[console-1\nstatic files]
+    LB --> C2[console-2\nstatic files]
     A1 <--> DB[(PostgreSQL + PostGIS\nconstraints, row locks,\naudit trigger)]
     A2 <--> DB
     M[migrate job\nFlyway, runs once] --> DB
@@ -139,7 +141,10 @@ abort a deadlock; `replay.py` re-sends and R1 makes that safe.
    *Rejected:* coercing values (hides upstream faults), rejecting old timestamps (the feed is a
    recording; old reports are legitimately late).
 
-Smaller ones: migrations run as a one-shot job, never at application start (two instances must not
+Smaller ones: the load balancer is a stock nginx whose configuration is the same in every version, and
+the console is served by two small instances behind it, so an upgrade never restarts the only
+published port (restarting all four instances one at a time under load: 62,539 requests, 0 failed);
+migrations run as a one-shot job, never at application start (two instances must not
 race, and CR-1 steps must run in order); the audit trail is a trigger (cannot be skipped, at the cost
 of logic in the database); tokens are stateless JWTs signed with a shared secret (either instance
 accepts them); the console keeps live data outside React state so the update rate does not decide
