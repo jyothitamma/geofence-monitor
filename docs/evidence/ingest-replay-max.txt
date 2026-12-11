@@ -1,1 +1,9 @@
+# replay.py --speed max --connections 4, through nginx to backend-1 + backend-2, fresh database
+# machine: 2 vCPU cloud workspace; all containers and replay.py on the same machine
+   130000 lines sent,  123017 accepted,   3486 duplicates,   497 rejected, 8642 lines/s
+   209000 lines sent,  197489 accepted,   7732 duplicates,   779 rejected, 10428 lines/s
+done: 225748 lines in 21.5 s (10493 lines/s)
 {"batches": 903, "received": 225748, "accepted": 215962, "duplicates": 8920, "rejected": 866, "httpErrors": 0, "retries": 0, "failedBatches": 0}
+
+# second replay of the same feed (R1: nothing may change)
+{"batches": 903, "received": 225748, "accepted": 0, "duplicates": 224882, "rejected": 866, "httpErrors": 0, "retries": 0, "failedBatches": 0}

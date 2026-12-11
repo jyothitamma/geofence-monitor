@@ -1,0 +1,17 @@
+# Backend: cd backend && ./mvnw test   (needs Docker: tests start PostGIS with Testcontainers)
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.53 s -- in dev.geofence.ApiContractTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.528 s -- in dev.geofence.R5AuditTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.524 s -- in dev.geofence.R6BadInputIsolatedTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.268 s -- in dev.geofence.R2EventTimeOrderTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.707 s -- in dev.geofence.R4OneOwnerTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.622 s -- in dev.geofence.R1ExactlyOnceTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.433 s -- in dev.geofence.StreamTest
+Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.320 s -- in dev.geofence.AlertRuleTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.335 s -- in dev.geofence.R3OneActiveAlertTest
+Total: Tests run: 43, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+
+# Console: cd console && npm test
+ ✓ src/geo.test.ts (4 tests) 3ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)

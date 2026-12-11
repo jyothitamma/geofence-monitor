@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -53,7 +54,23 @@ public class SecurityConfig {
         return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
     }
 
+    /**
+     * Metrics and actuator endpoints on the management port (8081) only. That port is not published
+     * and not proxied by the load balancer; it is reachable only from inside the environment
+     * (docker compose exec backend-1 curl localhost:8081/actuator/prometheus), so it needs no token.
+     */
     @Bean
+    @Order(1)
+    SecurityFilterChain management(HttpSecurity http, @Value("${management.server.port:8081}") int port) throws Exception {
+        http.securityMatcher(request -> request.getLocalPort() == port)
+            .authorizeHttpRequests(a -> a.anyRequest().permitAll())
+            .csrf(c -> c.disable())
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        return http.build();
+    }
+
+    @Bean
+    @Order(2)
     SecurityFilterChain api(HttpSecurity http, ObjectMapper mapper) throws Exception {
         JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter();
         roles.setAuthoritiesClaimName("role");
