@@ -63,3 +63,6 @@ th, td { text-align: left; vertical-align: top; padding: 4px; border-bottom: 1px
 .outcome { min-height: 1.2em; margin: 0 0 8px; }
 .outcome.ok { color: var(--ok); } .outcome.bad { color: var(--warn); }
 html, body, #root { height: 100%; overflow: hidden; }
+.zone-label { font-size: 11px; line-height: 1.2; padding: 1px 4px; border-radius: 3px; white-space: nowrap; pointer-events: none;
+  background: rgba(11,22,32,.75); color: #ffb3b5; border: 1px solid rgba(255,107,111,.6); }
+.zone-label.advisory { color: #ffd38a; border: 1px dashed rgba(245,165,36,.7); }

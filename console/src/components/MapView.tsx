@@ -39,6 +39,18 @@ function graticule() {
   return { type: 'FeatureCollection' as const, features };
 }
 
+/** Top-left corner of the zone's outline (west-most longitude, north-most latitude), in display longitudes. */
+function labelPoint(z: ZoneFeature): [number, number] {
+  let minLon = Infinity, maxLat = -Infinity;
+  for (const poly of z.geometry.coordinates) {
+    for (const [x, y] of unwrapRing(poly[0])) {
+      if (x < minLon) minLon = x;
+      if (y > maxLat) maxLat = y;
+    }
+  }
+  return [minLon, maxLat];
+}
+
 export function MapView({ store, zones, selected, track, focus, onSelect }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
@@ -103,14 +115,27 @@ export function MapView({ store, zones, selected, track, focus, onSelect }: Prop
     return () => { ready.current = false; resizer.disconnect(); map.remove(); };
   }, []);
 
-  // Zones (static).
+  // Zones (static), with a name label per zone. Labels are HTML markers: map text would need glyph
+  // files from a font server, and there is none in the air gap.
   useEffect(() => {
     const map = mapRef.current;
-    const set = () => (map?.getSource('zones') as GeoJSONSource | undefined)?.setData({
-      type: 'FeatureCollection',
-      features: zones.map((z) => ({ ...z, geometry: { ...z.geometry, coordinates: z.geometry.coordinates.map((poly) => poly.map(unwrapRing)) } })),
-    });
+    const markers: maplibregl.Marker[] = [];
+    const set = () => {
+      (map?.getSource('zones') as GeoJSONSource | undefined)?.setData({
+        type: 'FeatureCollection',
+        features: zones.map((z) => ({ ...z, geometry: { ...z.geometry, coordinates: z.geometry.coordinates.map((poly) => poly.map(unwrapRing)) } })),
+      });
+      for (const z of zones) {
+        const [lon, lat] = labelPoint(z);
+        const el = document.createElement('div');
+        el.className = `zone-label ${z.properties.class.toLowerCase()}`;
+        el.textContent = `${z.properties.zoneId} ${z.properties.name}${z.properties.class === 'ADVISORY' ? ' (advisory)' : ''}`;
+        el.setAttribute('aria-hidden', 'true');   // the zone table is the accessible version
+        markers.push(new maplibregl.Marker({ element: el, anchor: 'bottom-left' }).setLngLat([lon, lat]).addTo(map!));
+      }
+    };
     if (ready.current) set(); else map?.once('load', set);
+    return () => markers.forEach((m) => m.remove());
   }, [zones]);
 
   // Assets: redrawn once per second from the store, however many updates arrived meanwhile.

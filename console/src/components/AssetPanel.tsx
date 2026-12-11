@@ -13,7 +13,7 @@ export function AssetSearch({ onFind }: { onFind: (id: string) => boolean }) {
   return (
     <form className="search" onSubmit={submit} role="search">
       <label htmlFor="asset-search">Find asset</label>
-      <input id="asset-search" value={value} placeholder="e.g. AST-00042 or 42" onChange={(e) => setValue(e.target.value)} />
+      <input id="asset-search" value={value} placeholder="e.g. AST-00042" onChange={(e) => setValue(e.target.value)} />
       <button type="submit">Find</button>
       {error && <span className="error" role="alert">{error}</span>}
     </form>
