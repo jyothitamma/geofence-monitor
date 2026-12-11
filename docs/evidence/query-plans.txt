@@ -1,0 +1,98 @@
+# Query plans (EXPLAIN ANALYZE) after one full replay: 3,000 assets, 215,962 reports
+
+## Viewport (small box)
+                                                                                                                        QUERY PLAN                                                                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=1.012..1.025 rows=139 loops=1)
+   Buffers: shared hit=185
+   ->  Sort (actual time=1.010..1.016 rows=139 loops=1)
+         Sort Key: asset_id
+         Sort Method: quicksort  Memory: 43kB
+         Buffers: shared hit=185
+         ->  Bitmap Heap Scan on asset (actual time=0.400..0.848 rows=139 loops=1)
+               Recheck Cond: (geom && '0103000020E6100000010000000500000000000000004065400000000000004140000000000040654000000000000042400000000000A0654000000000000042400000000000A06540000000000000414000000000004065400000000000004140'::geometry)
+               Heap Blocks: exact=109
+               Buffers: shared hit=182
+               ->  Bitmap Index Scan on asset_geom_gix (actual time=0.381..0.382 rows=139 loops=1)
+                     Index Cond: (geom && '0103000020E6100000010000000500000000000000004065400000000000004140000000000040654000000000000042400000000000A0654000000000000042400000000000A06540000000000000414000000000004065400000000000004140'::geometry)
+                     Buffers: shared hit=73
+ Planning:
+   Buffers: shared hit=178
+ Planning Time: 7.782 ms
+ Execution Time: 1.125 ms
+(17 rows)
+
+## Viewport (box matching 1,000+)
+                                                                                                                   QUERY PLAN                                                                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=9.408..9.528 rows=1001 loops=1)
+   Buffers: shared hit=991
+   ->  Sort (actual time=9.405..9.452 rows=1001 loops=1)
+         Sort Key: asset_id
+         Sort Method: top-N heapsort  Memory: 89kB
+         Buffers: shared hit=991
+         ->  Seq Scan on asset (actual time=0.049..4.163 rows=2243 loops=1)
+               Filter: (geom && '0103000020E610000001000000050000000000000000C064400000000000003E400000000000C0644000000000008043400000000000406640000000000080434000000000004066400000000000003E400000000000C064400000000000003E40'::geometry)
+               Rows Removed by Filter: 757
+               Buffers: shared hit=988
+ Planning:
+   Buffers: shared hit=152
+ Planning Time: 11.362 ms
+ Execution Time: 9.647 ms
+(14 rows)
+
+## Track of one asset
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.391..0.398 rows=71 loops=1)
+   Buffers: shared hit=81
+   ->  Sort (actual time=0.389..0.392 rows=71 loops=1)
+         Sort Key: observed_at, report_id
+         Sort Method: quicksort  Memory: 34kB
+         Buffers: shared hit=81
+         ->  Bitmap Heap Scan on report (actual time=0.057..0.355 rows=71 loops=1)
+               Recheck Cond: (((asset_id)::text = 'AST-00203'::text) AND (observed_at >= '2026-11-02 06:00:00+00'::timestamp with time zone))
+               Heap Blocks: exact=71
+               Buffers: shared hit=75
+               ->  Bitmap Index Scan on report_asset_time_ix (actual time=0.044..0.044 rows=71 loops=1)
+                     Index Cond: (((asset_id)::text = 'AST-00203'::text) AND (observed_at >= '2026-11-02 06:00:00+00'::timestamp with time zone))
+                     Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=147
+ Planning Time: 0.396 ms
+ Execution Time: 0.423 ms
+(17 rows)
+
+## Open alerts page
+                                       QUERY PLAN                                       
+----------------------------------------------------------------------------------------
+ Limit (actual time=0.018..0.048 rows=101 loops=1)
+   Buffers: shared hit=9
+   ->  Index Scan using alert_pkey on alert (actual time=0.016..0.041 rows=101 loops=1)
+         Index Cond: (alert_id > 0)
+         Filter: (status = 'OPEN'::text)
+         Buffers: shared hit=9
+ Planning:
+   Buffers: shared hit=236
+ Planning Time: 0.534 ms
+ Execution Time: 0.066 ms
+(10 rows)
+
+## Live stream change window
+                                      QUERY PLAN                                      
+--------------------------------------------------------------------------------------
+ Limit (actual time=2.998..3.318 rows=3000 loops=1)
+   Buffers: shared hit=993
+   ->  Sort (actual time=2.997..3.147 rows=3000 loops=1)
+         Sort Key: change_xid
+         Sort Method: quicksort  Memory: 307kB
+         Buffers: shared hit=993
+         ->  Seq Scan on asset (actual time=0.025..2.491 rows=3000 loops=1)
+               Filter: ((change_xid >= '1000'::xid8) AND (change_xid < '2000'::xid8))
+               Buffers: shared hit=988
+ Planning:
+   Buffers: shared hit=112
+ Planning Time: 0.321 ms
+ Execution Time: 3.500 ms
+(13 rows)
+

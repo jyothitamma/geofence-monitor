@@ -1,0 +1,4 @@
+duration: 151s at --speed 5, pan+zoom every ~3 s (35 times)
+long tasks (>50 ms): 226; longest: 140 ms; over 200 ms: 0
+frames per second while panning: median 42, min 26
+alert panel at the end: Open (253)

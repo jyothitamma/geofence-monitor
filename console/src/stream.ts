@@ -7,7 +7,7 @@ export type LinkState =
   | { kind: 'live' }
   | { kind: 'interrupted'; since: Date; retryInSec: number };
 
-const SILENCE_LIMIT_MS = 35_000;   // the server sends a heartbeat every 15 s
+const SILENCE_LIMIT_MS = 12_000;   // the server sends a heartbeat every 5 s
 
 /**
  * Keeps the console up to date without a page reload:

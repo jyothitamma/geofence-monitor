@@ -1,0 +1,6 @@
+axe sign-in screen: 17 rules passed, 0 violations []
+axe console with alerts: 25 rules passed, 0 violations []
+keyboard-only claim: Alert #3 (AST-02740): claimed by you. It is now under "Mine". | focus outline: solid
+axe resolve form open: 25 rules passed, 0 violations []
+30 s network loss: interrupted banner after 11s; back to Live 0s after the network returned, no reload
+alert #4 claimed by op04 during the outage now shows: AST-00331 entered Z-05 Echo Field #4 at 06:00:00 UTC Claimed by op04

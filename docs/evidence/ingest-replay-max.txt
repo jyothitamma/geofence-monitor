@@ -1,0 +1,1 @@
+{"batches": 903, "received": 225748, "accepted": 215962, "duplicates": 8920, "rejected": 866, "httpErrors": 0, "retries": 0, "failedBatches": 0}

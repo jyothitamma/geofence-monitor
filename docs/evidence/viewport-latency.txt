@@ -1,0 +1,4 @@
+sequential: n=400 p50=3.3ms p95=8.4ms p99=13.7ms matches: median=134 max=372
+4 parallel clients: n=400 p50=14.2ms p95=31.5ms p99=44.2ms matches: median=130 max=361
+sequential, 1,000 matching: n=400 p50=11.1ms p95=18.2ms p99=23.3ms matches: median=1000 max=1000
+4 parallel clients, 1,000 matching: n=400 p50=29.8ms p95=53.1ms p99=62.7ms matches: median=1000 max=1000

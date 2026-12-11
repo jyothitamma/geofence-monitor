@@ -54,8 +54,9 @@ public class StreamHub {
         for (Client c : clients) c.offer(e);
     }
 
-    /** A comment line every 15 s keeps proxies from closing an idle stream and lets the console see it is alive. */
-    @Scheduled(fixedDelay = 15_000)
+    /** A heartbeat every 5 s: the console treats 12 s of silence as a lost connection, so an operator sees
+     *  the warning well within a 30-second network loss. Also keeps proxies from closing an idle stream. */
+    @Scheduled(fixedDelay = 5_000)
     void heartbeat() {
         broadcast("heartbeat", Map.of("serverTime", Instant.now().toString()));
     }
