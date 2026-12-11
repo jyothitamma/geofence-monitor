@@ -5,6 +5,7 @@
 name: geofence
 
 x-backend: &backend
+  pull_policy: never
   restart: unless-stopped
   depends_on:
     migrate:
@@ -36,6 +37,7 @@ x-backend: &backend
 services:
   secrets-init:
     image: geofence-backend:${VERSION:-1.0.0}
+    pull_policy: never
     command: ["init-secrets"]
     volumes:
       - runtime-secrets:/run/geofence-secrets
@@ -44,8 +46,11 @@ services:
     cap_drop: [ALL]
 
   db:
-    # PostgreSQL 16.4 + PostGIS 3.4.3, pinned by digest
-    image: postgis/postgis:16-3.4@sha256:44126d872ac91993766c341e369c539e8196614321765d36a6f1bab0419a5fa5
+    # PostgreSQL 16 + PostGIS 3.4: postgis/postgis:16-3.4@sha256:44126d872ac91993766c341e369c539e8196614321765d36a6f1bab0419a5fa5,
+    # tagged locally by deploy/build-images.sh. A local tag (not the digest) is used here because an image
+    # loaded with "docker load" may not keep its registry digest on every Docker Engine.
+    image: geofence-postgis:16-3.4
+    pull_policy: never
     restart: unless-stopped
     depends_on:
       secrets-init:
@@ -71,6 +76,7 @@ services:
 
   migrate:
     image: geofence-backend:${VERSION:-1.0.0}
+    pull_policy: never
     command: ["migrate"]
     restart: "no"
     depends_on:
@@ -89,6 +95,7 @@ services:
   # CR-1 backfill job (v1.1.0). Not started by "up": run it on purpose, see INSTALL.md / docs/CR-1.md.
   backfill:
     image: geofence-backend:${VERSION:-1.0.0}
+    pull_policy: never
     command: ["backfill"]
     profiles: ["cr1"]
     restart: "no"
@@ -117,20 +124,28 @@ services:
 
   console-1: &console
     image: geofence-console:${CONSOLE_1_VERSION:-${VERSION:-1.0.0}}
+    pull_policy: never
     restart: unless-stopped
     read_only: true
     tmpfs: [/var/cache/nginx, /var/run, /tmp]
     mem_limit: 64m
     security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/index.html"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   console-2:
     <<: *console
     image: geofence-console:${CONSOLE_2_VERSION:-${VERSION:-1.0.0}}
 
   lb:
-    # Stock nginx 1.27.5 (alpine), pinned by digest, with our configuration mounted from the bundle
-    # directory. It does not change between versions and is never restarted by an upgrade.
-    image: nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+    # Stock nginx 1.27 (alpine): nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10,
+    # tagged locally by deploy/build-images.sh, with our configuration mounted from the bundle directory.
+    # It does not change between versions and is never restarted by an upgrade.
+    image: geofence-nginx:1.27
+    pull_policy: never
     restart: unless-stopped
     depends_on:
       backend-1: { condition: service_started }
@@ -145,6 +160,11 @@ services:
     tmpfs: [/var/cache/nginx, /var/run, /tmp]
     mem_limit: 128m
     security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/index.html"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
 secrets:
   users:

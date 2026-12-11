@@ -1,0 +1,42 @@
+09:48:01 STEP 1 expand (migrate to V3)
+09:48:06.534 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "public", now at version v3 (execution time 00:00.051s)
+{"message":"migrations applied","count":1,"schemaVersion":"3"}
+09:48:06   took 5.052s
+09:48:06 STEP 2 backend-1 -> 1.1.0
+ Container geofence-backend-1-1 Starting 
+ Container geofence-backend-1-1 Started 
+09:48:07   took 1.171s
+09:48:25 STEP 3 backend-2 -> 1.1.0
+ Container geofence-backend-2-1 Starting 
+ Container geofence-backend-2-1 Started 
+09:48:26   took 1.262s
+09:48:44 STEP 4a console-1 -> 1.1.0
+ Container geofence-console-1-1 Starting 
+ Container geofence-console-1-1 Started 
+09:48:45   took .9505s
+09:48:48 STEP 4b console-2 -> 1.1.0
+ Container geofence-console-2-1 Starting 
+ Container geofence-console-2-1 Started 
+09:48:48   took .8134s
+09:48:52 STEP 5 backfill
+{"timestamp":"2026-12-11T09:50:25.330948055Z","level":"INFO","logger":"cr1-backfill","message":"backfill progress","rowsUpdated":965357,"rowsScanned":980000,"rowsPerSec":10833,"etaSec":2}
+{"timestamp":"2026-12-11T09:50:28.046295011Z","level":"INFO","logger":"cr1-backfill","message":"backfill finished: run migrations to the latest version next","rowsUpdated":1008816,"rowsScanned":1023459,"rowsPerSec":10983}
+09:50:28   took 96.41s
+09:50:28 STEP 6 contract (V4-V6)
+09:50:32.628 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 3 migrations to schema "public", now at version v6 (execution time 00:00.397s)
+{"message":"migrations applied","count":3,"schemaVersion":"6"}
+09:50:32   took 4.498s
+09:50:33 versions: backend-1=geofence-backend:1.1.0 backend-2=geofence-backend:1.1.0 console-1=geofence-console:1.1.0 console-2=geofence-console:1.1.0 db=postgis/postgis:16-3.4@sha256:44126d872ac91993766c341e369c539e8196614321765d36a6f1bab0419a5fa5 lb=nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10 
+
+# traffic during the upgrade
+reads (6 endpoints incl. console, stats, alerts, viewport, track, health):
+{"readRequests": 42730, "failed": 0, "errors": {}}
+ingest (replay.py --speed 1):
+{"batches": 240, "received": 60000, "accepted": 58606, "duplicates": 1172, "rejected": 222, "httpErrors": 0, "retries": 0, "failedBatches": 0}
+
+# earlier run on a 5,000,000-row table (1.2 GB), same commands, live ingest at 300 lines/s
+backfill finished: rowsUpdated 5,005,629, rowsScanned 5,018,102, 272.1 s, 18,629 rows/s
+contract V4-V6: 2.2 s in total (VALIDATE scan included)
+that run had 6 failed reads (502) while backend-2 was stopped: nginx had benched the just-restarted
+backend-1 for 3 s (max_fails=1). Fixed with max_fails=0 and re-resolving container names; the run
+above is after the fix.
