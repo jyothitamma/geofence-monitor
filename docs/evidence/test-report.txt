@@ -8,7 +8,7 @@ Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.622 s -- in de
 Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.433 s -- in dev.geofence.StreamTest
 Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.320 s -- in dev.geofence.AlertRuleTest
 Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.335 s -- in dev.geofence.R3OneActiveAlertTest
-Total: Tests run: 43, Failures: 0, Errors: 0, Skipped: 0
+Total: Tests run: 46, Failures: 0, Errors: 0, Skipped: 0 (incl. Cr1SourceTypeTest and Cr1UpgradeTest)
 BUILD SUCCESS
 
 # Console: cd console && npm test

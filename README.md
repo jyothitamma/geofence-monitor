@@ -21,6 +21,11 @@ Contents: [Run it](#run-it) · [Architecture](#architecture-and-data-flow) · [R
 [MariaDB](#running-on-mariadb-or-mysql) · [Limitations](#limitations-and-incomplete-areas) ·
 [Effort](#actual-effort) · [AI use](#ai-assisted-development)
 
+**CR-1 (v1.1.0)** adds a mandatory `source_type` to every report (SAT/GND/MOB prefix, else UNKNOWN),
+returned as `sourceType` on track points with a `?sourceType=` filter and shown in the console. It is
+delivered as expand → roll instances → resumable backfill → contract, with no downtime: see
+[docs/CR-1.md](docs/CR-1.md).
+
 Other documents: [INSTALL.md](INSTALL.md) (offline bundle) · [docs/CR-1.md](docs/CR-1.md) (change record) ·
 [docs/RUNBOOK.md](docs/RUNBOOK.md) · [docs/AIRGAP-BUILD.md](docs/AIRGAP-BUILD.md)
 
@@ -28,8 +33,9 @@ Other documents: [INSTALL.md](INSTALL.md) (offline bundle) · [docs/CR-1.md](doc
 
 ### Offline (the delivery)
 
-Download the release files of tag `v1.1.0`, check them with `sha256sum -c SHA256SUMS` and follow
-[INSTALL.md](INSTALL.md). Nothing is built or pulled on the target machine.
+Download the release files of tag `v1.1.0` (`geofence-bundle-1.1.0.tar`, `INSTALL.md`, `SHA256SUMS`),
+check them with `sha256sum -c SHA256SUMS` and follow [INSTALL.md](INSTALL.md). Nothing is built or
+pulled on the target machine. The bundle is produced by `deploy/make-bundle.sh`.
 
 ### From source (online, developer machine)
 
@@ -52,7 +58,7 @@ cd pack && FEED_PASSWORD='<feed password>' python3 replay.py --speed max
 Tests (Docker must be running; the tests start their own PostGIS with Testcontainers):
 
 ```bash
-cd backend && ./mvnw test      # 43 tests
+cd backend && ./mvnw test      # 46 tests
 cd console && npm ci && npm test
 ```
 
@@ -194,7 +200,9 @@ are in `tools/bench/`.
 | Console at 5× replay (~1,500 updates/s), panning and zooming every 3 s | **0** main-thread tasks over 200 ms (longest 140 ms), median 42 frames/s | none > 200 ms | [console-profile.txt](docs/evidence/console-profile.txt), [screenshot](docs/evidence/console-5x.png) |
 | Accessibility, axe-core WCAG 2.1 A/AA | **0 violations** on sign-in, console with alerts, resolve form; keyboard-only claim works; focus outline visible | WCAG 2.1 AA | [console-checks.txt](docs/evidence/console-checks.txt) |
 | 30 s network loss (load balancer frozen) | warning after 11 s, back to Live without reload, a claim made meanwhile is shown | correct again without reload | same file |
-| No external requests | browser contacted only `localhost:8080`; CSP `default-src 'self'` blocks anything else | none | [nginx config](deploy/nginx/default.conf) |
+| No external requests | browser contacted only `localhost:8080`; CSP `default-src 'self'` blocks anything else; every service `pull_policy: never` | none | [nginx config](deploy/nginx/default.conf) |
+| CR-1 upgrade v1.0.0 → v1.1.0 under traffic, INSTALL.md (c) verbatim from the bundle | **0 failed requests** (43,524 reads, 50,000 ingested lines); backfill 16,000-18,600 rows/s with live ingest; locks 10-51 ms per DDL step | no failed request | [bundle-install-test.txt](docs/evidence/bundle-install-test.txt), [cr1-upgrade-rehearsal.txt](docs/evidence/cr1-upgrade-rehearsal.txt) |
+| Offline install, clean machine, different users file | v1.1.0 healthy in 18 s with the 5 commands of INSTALL.md (a); bundle 407 MB | bundle loads and starts | same file |
 
 Bottleneck at higher rates: one CPU core per backend parsing JSON plus PostgreSQL's commit rate; the
 throughput is well above target, so no tuning was done. The console's longest tasks are the

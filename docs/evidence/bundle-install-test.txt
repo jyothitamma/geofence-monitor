@@ -1,0 +1,35 @@
+# Offline bundle test (TEST THE BUNDLE BEFORE YOU SUBMIT): all project and third-party images removed,
+# bundle unpacked into an empty directory, a different users file (feed, boss, opx1-3 with new passwords).
+
+## (a) v1.1.0 on an empty database: 5 commands, healthy in 18 s
+sha256sum -c SHA256SUMS: OK; docker load: 6 images; replay 30,000 lines: httpErrors 0; sourceType present; old sample password: 401
+
+## (b) v1.0.0 on an empty database, 1,000,000 history rows added, then (c) verbatim under traffic
+09:59:39 $ docker compose --env-file env/upgrade-1-expand.env run --rm --no-deps migrate
+{"message":"migrations applied","count":1,"schemaVersion":"3"}
+09:59:45   exit=0 6s
+09:59:45 $ docker compose --env-file env/upgrade-2-backend-1.env up -d --no-deps --wait backend-1
+ Container geofence-backend-1-1 Healthy 
+09:59:57   exit=0 12s
+09:59:57 $ docker compose --env-file env/upgrade-3-backend-2.env up -d --no-deps --wait backend-2
+ Container geofence-backend-2-1 Healthy 
+10:00:14   exit=0 17s
+10:00:14 $ docker compose --env-file env/upgrade-4-consoles.env up -d --no-deps --wait console-1
+ Container geofence-console-1-1 Healthy 
+10:00:20   exit=0 6s
+10:00:20 $ docker compose --env-file env/upgrade-4-consoles.env up -d --no-deps --wait console-2
+ Container geofence-console-2-1 Healthy 
+10:00:26   exit=0 6s
+10:00:26 $ docker compose --env-file env/upgrade-4-consoles.env --profile cr1 run --rm --no-deps backfill
+{"timestamp":"2026-12-11T10:01:32.144858448Z","level":"INFO","logger":"cr1-backfill","message":"backfill finished: run migrations to the latest version next","rowsUpdated":1007099,"rowsScanned":1020195,"rowsPerSec":16078}
+10:01:32   exit=0 66s
+10:01:32 $ docker compose --env-file env/upgrade-6-contract.env run --rm --no-deps migrate
+{"message":"migrations applied","count":3,"schemaVersion":"6"}
+10:01:37   exit=0 5s
+10:01:37 $ sh -c cat env/v1.1.0.env > .env
+10:01:37   exit=0 0s
+10:01:37 after: backend-1=geofence-backend:1.1.0 backend-2=geofence-backend:1.1.0 console-1=geofence-console:1.1.0 console-2=geofence-console:1.1.0 db=geofence-postgis:16-3.4 lb=geofence-nginx:1.27 
+
+## traffic during (c)
+reads: {"readRequests": 43524, "failed": 0, "errors": {}}
+ingest (replay.py --speed 1): {"batches": 200, "received": 50000, "accepted": 48847, "duplicates": 969, "rejected": 184, "httpErrors": 0, "retries": 0, "failedBatches": 0}
