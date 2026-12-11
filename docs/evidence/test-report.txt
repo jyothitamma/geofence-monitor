@@ -1,14 +1,16 @@
 # Backend: cd backend && ./mvnw test   (needs Docker: tests start PostGIS with Testcontainers)
-Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.53 s -- in dev.geofence.ApiContractTest
-Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.528 s -- in dev.geofence.R5AuditTest
-Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.524 s -- in dev.geofence.R6BadInputIsolatedTest
-Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.268 s -- in dev.geofence.R2EventTimeOrderTest
-Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.707 s -- in dev.geofence.R4OneOwnerTest
-Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.622 s -- in dev.geofence.R1ExactlyOnceTest
-Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.433 s -- in dev.geofence.StreamTest
-Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.320 s -- in dev.geofence.AlertRuleTest
-Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.335 s -- in dev.geofence.R3OneActiveAlertTest
-Total: Tests run: 46, Failures: 0, Errors: 0, Skipped: 0 (incl. Cr1SourceTypeTest and Cr1UpgradeTest)
+Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.411 s -- in dev.geofence.AlertRuleTest -- dev.geofence.AlertRuleTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.10 s -- in dev.geofence.ApiContractTest -- dev.geofence.ApiContractTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.149 s -- in dev.geofence.Cr1SourceTypeTest -- dev.geofence.Cr1SourceTypeTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.735 s -- in dev.geofence.Cr1UpgradeTest -- dev.geofence.Cr1UpgradeTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.726 s -- in dev.geofence.R1ExactlyOnceTest -- dev.geofence.R1ExactlyOnceTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.334 s -- in dev.geofence.R2EventTimeOrderTest -- dev.geofence.R2EventTimeOrderTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.351 s -- in dev.geofence.R3OneActiveAlertTest -- dev.geofence.R3OneActiveAlertTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.823 s -- in dev.geofence.R4OneOwnerTest -- dev.geofence.R4OneOwnerTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.445 s -- in dev.geofence.R5AuditTest -- dev.geofence.R5AuditTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.653 s -- in dev.geofence.R6BadInputIsolatedTest -- dev.geofence.R6BadInputIsolatedTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.630 s -- in dev.geofence.StreamTest -- dev.geofence.StreamTest
+Total: Tests run: 46, Failures: 0, Errors: 0
 BUILD SUCCESS
 
 # Console: cd console && npm test
