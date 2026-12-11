@@ -28,8 +28,9 @@ public class AssetController {
     public AssetQueryService.Page<TrackPoint> track(@PathVariable String assetId,
                                                     @RequestParam(required = false) String from,
                                                     @RequestParam(required = false) String to,
+                                                    @RequestParam(required = false) String sourceType,
                                                     @RequestParam(required = false) Integer limit) {
         return service.track(assetId, Times.parseQueryParam("from", from), Times.parseQueryParam("to", to),
-                Limits.check(limit, 500, 5000));
+                sourceType, Limits.check(limit, 500, 5000));
     }
 }

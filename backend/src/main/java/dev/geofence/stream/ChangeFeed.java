@@ -67,12 +67,12 @@ public class ChangeFeed {
 
         List<StreamHub.Position> positions = jdbc.query("""
                 SELECT asset_id, kind, report_id, observed_at, lat, lon, speed_kn, heading_deg, source,
-                       change_xid::text::bigint AS x
+                       source_type_of(source) AS source_type
                 FROM asset WHERE change_xid >= ?::text::xid8 AND change_xid < ?::text::xid8
                 ORDER BY change_xid LIMIT ?""",
                 (rs, i) -> new StreamHub.Position(rs.getString(1), rs.getString(2), rs.getString(3),
                         rs.getObject(4, OffsetDateTime.class).toInstant(), rs.getDouble(5), rs.getDouble(6),
-                        (Double) rs.getObject(7), (Double) rs.getObject(8), rs.getString(9)),
+                        (Double) rs.getObject(7), (Double) rs.getObject(8), rs.getString(9), rs.getString(10)),
                 low, high, MAX_ROWS_PER_POLL);
 
         List<AlertView> alerts = jdbc.query("""

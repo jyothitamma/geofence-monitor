@@ -20,10 +20,12 @@ public class AssetQueryService {
     public record Page<T>(List<T> items, boolean truncated) {}
 
     private static final String COLUMNS =
-            "asset_id, kind, report_id, observed_at, lat, lon, speed_kn, heading_deg, source";
+            "asset_id, kind, report_id, observed_at, lat, lon, speed_kn, heading_deg, source, source_type_of(source) AS source_type";
+    static final java.util.Set<String> SOURCE_TYPES = java.util.Set.of("SATELLITE", "GROUND", "MOBILE", "UNKNOWN");
     private static final RowMapper<AssetView> ASSET = (rs, i) -> new AssetView(rs.getString("asset_id"),
             rs.getString("kind"), rs.getString("report_id"), instant(rs, "observed_at"), rs.getDouble("lat"),
-            rs.getDouble("lon"), nullableDouble(rs, "speed_kn"), nullableDouble(rs, "heading_deg"), rs.getString("source"));
+            rs.getDouble("lon"), nullableDouble(rs, "speed_kn"), nullableDouble(rs, "heading_deg"), rs.getString("source"),
+            rs.getString("source_type"));
 
     private final JdbcTemplate jdbc;
 
@@ -60,20 +62,31 @@ public class AssetQueryService {
         return rows.get(0);
     }
 
-    /** Stored reports of one asset, oldest observedAt first (reportId breaks ties). from and to are inclusive. */
-    public Page<TrackPoint> track(String assetId, Instant from, Instant to, int limit) {
+    /**
+     * Stored reports of one asset, oldest observedAt first (reportId breaks ties). from and to are inclusive.
+     * sourceType: the stored value; for a row the CR-1 backfill has not reached yet (only possible during
+     * the upgrade) the same value is derived from source, so the answer never depends on backfill progress.
+     */
+    public Page<TrackPoint> track(String assetId, Instant from, Instant to, String sourceType, int limit) {
+        if (sourceType != null && !SOURCE_TYPES.contains(sourceType)) {
+            throw ApiException.validation("sourceType must be SATELLITE, GROUND, MOBILE or UNKNOWN");
+        }
         get(assetId);
         if (from != null && to != null && from.isAfter(to)) throw ApiException.validation("from must not be after to");
         StringBuilder sql = new StringBuilder("""
-                SELECT report_id, observed_at, lat, lon, source FROM report WHERE asset_id = ?""");
+                SELECT report_id, observed_at, lat, lon, source,
+                       coalesce(source_type, source_type_of(source)) AS source_type
+                FROM report WHERE asset_id = ?""");
         List<Object> args = new ArrayList<>();
         args.add(assetId);
         if (from != null) { sql.append(" AND observed_at >= ?"); args.add(OffsetDateTime.ofInstant(from, java.time.ZoneOffset.UTC)); }
         if (to != null) { sql.append(" AND observed_at <= ?"); args.add(OffsetDateTime.ofInstant(to, java.time.ZoneOffset.UTC)); }
+        if (sourceType != null) { sql.append(" AND coalesce(source_type, source_type_of(source)) = ?"); args.add(sourceType); }
         sql.append(" ORDER BY observed_at, report_id LIMIT ?");
         args.add(limit + 1);
         List<TrackPoint> rows = jdbc.query(sql.toString(), (rs, i) -> new TrackPoint(rs.getString("report_id"),
-                instant(rs, "observed_at"), rs.getDouble("lat"), rs.getDouble("lon"), rs.getString("source")),
+                instant(rs, "observed_at"), rs.getDouble("lat"), rs.getDouble("lon"), rs.getString("source"),
+                rs.getString("source_type")),
                 args.toArray());
         boolean truncated = rows.size() > limit;
         return new Page<>(truncated ? List.copyOf(rows.subList(0, limit)) : rows, truncated);

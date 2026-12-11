@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class StreamHub {
 
     public record Position(String assetId, String kind, String reportId, Instant observedAt, double lat, double lon,
-                           Double speedKn, Double headingDeg, String source) {}
+                           Double speedKn, Double headingDeg, String source, String sourceType) {}
 
     record Event(String name, Object data) {}
 

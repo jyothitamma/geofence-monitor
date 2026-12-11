@@ -41,6 +41,7 @@ export function AssetPanel({ asset, track, onClose }: { asset: Asset; track: Tra
         <dt>Speed</dt><dd>{asset.speedKn != null ? `${asset.speedKn.toFixed(1)} kn` : '—'}</dd>
         <dt>Heading</dt><dd>{asset.headingDeg != null ? `${(asset.headingDeg % 360).toFixed(0)}°` : '—'}</dd>
         <dt>Source</dt><dd>{asset.source ?? '—'}</dd>
+        <dt>Source type</dt><dd>{asset.sourceType ? asset.sourceType.charAt(0) + asset.sourceType.slice(1).toLowerCase() : '—'}</dd>
         <dt>Recent track</dt><dd>{track.length} reports in the last 30 minutes (green line)</dd>
       </dl>
     </section>

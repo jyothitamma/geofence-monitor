@@ -23,10 +23,17 @@ public class GeofenceApplication {
      * {@code java -jar app.jar}          runs the API server.
      * {@code java -jar app.jar migrate}  applies the schema migrations and exits. Set FLYWAY_TARGET
      *                                     to stop at a given version (used by the CR-1 upgrade).
+     * {@code java -jar app.jar backfill} CR-1: fills report.source_type for rows that existed before V3.
      */
     public static void main(String[] args) {
         if (args.length > 0 && args[0].equals("migrate")) {
             migrate();
+            return;
+        }
+        if (args.length > 0 && args[0].equals("backfill")) {
+            Cr1Backfill.run(env("DB_URL", "jdbc:postgresql://localhost:5432/geofence"), env("DB_USER", "geofence"),
+                    dbPassword(), Integer.parseInt(env("BACKFILL_BATCH", "5000")),
+                    Long.parseLong(env("BACKFILL_PAUSE_MS", "100")));
             return;
         }
         if (args.length > 0 && args[0].equals("init-secrets")) {

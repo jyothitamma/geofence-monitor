@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Zone Watch API (fixed contract)
-  version: 1.0.0
+  version: 1.1.0
   description: |
     Fixed external contract for the Zone Watch software engineering assessment.
     Implement these endpoints exactly as described. Automated checks call them.
@@ -152,6 +152,10 @@ paths:
         - { name: assetId, in: path, required: true, schema: { type: string } }
         - { name: from, in: query, schema: { type: string, format: date-time } }
         - { name: to, in: query, schema: { type: string, format: date-time } }
+        - name: sourceType
+          in: query
+          description: "v1.1.0 (CR-1): only points with this source type."
+          schema: { $ref: "#/components/schemas/SourceType" }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 5000, default: 500 } }
       responses:
         "200":
@@ -285,6 +289,71 @@ paths:
         "403": { $ref: "#/components/responses/Problem" }
         "404": { $ref: "#/components/responses/Problem" }
         "409": { $ref: "#/components/responses/Problem" }
+  # ---- Additional endpoints (allowed by the brief; not used by the automated checks) ----
+  /api/v1/stream:
+    get:
+      summary: Live updates for the console (Server-Sent Events). Events hello, positions, alerts, heartbeat (every 5 s), resync.
+      description: The bearer token goes in the Authorization header (never in the URL).
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: An event stream, content: { text/event-stream: { schema: { type: string } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+  /api/v1/zones:
+    get:
+      summary: The zones as loaded (normalised; Z-08 split at 180 degrees), as a GeoJSON FeatureCollection. At most 1,000.
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: GeoJSON FeatureCollection, content: { application/json: { schema: { type: object } } } }
+  /api/v1/zones/occupancy:
+    get:
+      summary: Which assets are inside each zone now (at most 500 ids per zone, truncated flag).
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: One entry per zone
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    zoneId: { type: string }
+                    name: { type: string }
+                    zoneClass: { type: string }
+                    assetIds: { type: array, items: { type: string } }
+                    truncated: { type: boolean }
+  /api/v1/rejections:
+    get:
+      summary: Rejected lines, oldest first, for inspection (SUPERVISOR). Cursor paging.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: code, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 100 } }
+        - { name: cursor, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: A page of rejected lines
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        rejectionId: { type: string }
+                        receivedAt: { type: string, format: date-time }
+                        requestId: { type: string, nullable: true }
+                        line: { type: integer }
+                        code: { type: string }
+                        detail: { type: string }
+                        rawLine: { type: string, description: First 4,096 characters }
+                        rawTruncated: { type: boolean }
+                  nextCursor: { type: string, nullable: true }
+        "403": { $ref: "#/components/responses/Problem" }
 components:
   securitySchemes:
     bearerAuth:
@@ -376,15 +445,21 @@ components:
         speedKn: { type: number, nullable: true }
         headingDeg: { type: number, nullable: true }
         source: { type: string, nullable: true }
+        sourceType: { $ref: "#/components/schemas/SourceType", description: "v1.1.0: source type of the current report" }
     TrackPoint:
       type: object
-      required: [reportId, observedAt, lat, lon]
+      required: [reportId, observedAt, lat, lon, sourceType]
       properties:
         reportId: { type: string }
         observedAt: { type: string, format: date-time }
         lat: { type: number }
         lon: { type: number }
         source: { type: string, nullable: true }
+        sourceType: { $ref: "#/components/schemas/SourceType" }
+    SourceType:
+      type: string
+      description: "v1.1.0 (CR-1): from the prefix of source (case-sensitive): SAT = SATELLITE, GND = GROUND, MOB = MOBILE; any other value or no source = UNKNOWN."
+      enum: [SATELLITE, GROUND, MOBILE, UNKNOWN]
     AlertStatus:
       type: string
       enum: [OPEN, CLAIMED, RESOLVED]
