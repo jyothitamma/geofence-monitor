@@ -43,10 +43,12 @@ Needs Docker with Compose, JDK 21, Node 20+ and Python 3. On Windows use Git Bas
 
 ```bash
 cp /path/to/seed-users.sample.json deploy/config/users.json   # the users file is a secret: never committed
-deploy/build-images.sh 1.0.0                                  # jar, console, both images (linux/amd64)
-cd deploy && docker compose up -d                             # db, migrate, 2 backends, 2 consoles, lb
-docker compose ps                                             # wait for both backends: (healthy)
+deploy/build-images.sh 1.1.0                                  # jar, console, images (linux/amd64)
+cd deploy && docker compose --env-file env/v1.1.0.env up -d --wait   # db, migrate, 2 backends, 2 consoles, lb
 ```
+
+`--env-file env/v1.1.0.env` selects the version just built (without it Compose starts 1.0.0). To run
+v1.0.0, check out the tag `v1.0.0` and use `1.0.0` in both commands.
 
 Console: <http://localhost:8080> (sign in with an OPERATOR or SUPERVISOR account from the users
 file). API: `http://localhost:8080/api/v1/...`. Send the feed:
