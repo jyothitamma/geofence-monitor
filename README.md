@@ -272,11 +272,14 @@ These parts depend on PostgreSQL behaviour:
 
 ## Actual effort
 
-About **8 to 10 hours** of my own time over the submission window (updated before submission):
-reading the brief and the pack, setting up the laptop (Docker Desktop, WSL2), deciding the design with
-the AI assistant, reviewing its code and documents, running and testing everything on my laptop, and
-the GitHub work. Most of the code and documents were written by the AI assistant under my direction
-(see below); the elapsed time of its work is not counted here.
+About **10-12 hours** of my own time, most of it **testing**: running the system and the full feed on
+my Windows laptop, trying the console as an operator and a supervisor, the two-operator conflict, the
+connection-loss banner, the offline install test with Wi-Fi off and a different users file, and
+checking the bundle and the release. The rest went to reading the brief and the pack, setting up the
+laptop (Docker Desktop, WSL2), and the design decisions. Testing on my laptop found two real defects
+that had passed in the AI's environment (see AI-assisted development). The AI assistant's working
+time came on top: roughly 12-15 hours across the sessions, writing most of the code, tests and
+documents under my direction.
 
 ## AI-assisted development
 
